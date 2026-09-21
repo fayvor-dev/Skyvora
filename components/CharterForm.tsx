@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
@@ -8,16 +8,20 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { aircraftFleet } from "@/lib/aircraft";
 import { optionalServices } from "@/lib/services";
 import { supabase } from "@/lib/supabase";
+import { useUserLocation } from "@/components/LocationProvider";
 
 const steps = ["Journey", "Passengers", "Aircraft", "Services", "Contact"];
 
 export default function CharterForm() {
   const searchParams = useSearchParams();
+  const { city, status, fallback } = useUserLocation();
+  const fromFromUrl = searchParams.get("from");
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const touchedFrom = useRef(Boolean(fromFromUrl));
 
   const [form, setForm] = useState({
-    from: searchParams.get("from") ?? "Lagos",
+    from: fromFromUrl ?? "",
     to: searchParams.get("to") ?? "",
     departureDate: "",
     returnDate: "",
@@ -31,12 +35,22 @@ export default function CharterForm() {
       | "category"
       | "recommend",
     category: "",
+    hours: 2,
     selectedServices: [] as string[],
     name: "",
     email: "",
     phone: "",
     contactMethod: "email" as "email" | "phone",
   });
+
+  useEffect(() => {
+    if (touchedFrom.current) return;
+    if (status === "resolved" && city) {
+      setForm((f) => ({ ...f, from: city }));
+    } else if (status === "denied" || status === "unavailable") {
+      setForm((f) => ({ ...f, from: fallback }));
+    }
+  }, [status, city, fallback]);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -50,6 +64,21 @@ export default function CharterForm() {
         : [...f.selectedServices, id],
     }));
   }
+
+  function resolveHourlyRate(): number | null {
+    if (form.aircraftMode === "specific" && form.aircraftChoice) {
+      return aircraftFleet.find((a) => a.slug === form.aircraftChoice)?.hourlyRate ?? null;
+    }
+    if (form.aircraftMode === "category" && form.category) {
+      const inCategory = aircraftFleet.filter((a) => a.category === form.category);
+      if (inCategory.length === 0) return null;
+      return Math.round(inCategory.reduce((sum, a) => sum + a.hourlyRate, 0) / inCategory.length);
+    }
+    return null;
+  }
+
+  const hourlyRate = resolveHourlyRate();
+  const estimatedTotal = hourlyRate ? hourlyRate * form.hours : null;
 
   function next() {
     setStep((s) => Math.min(s + 1, steps.length - 1));
@@ -78,6 +107,8 @@ export default function CharterForm() {
       aircraft_mode: form.aircraftMode,
       aircraft_choice: form.aircraftChoice || null,
       category: form.category || null,
+      hours: form.hours,
+      estimated_total: estimatedTotal,
       selected_services: form.selectedServices,
       name: form.name,
       email: form.email,
@@ -107,6 +138,11 @@ export default function CharterForm() {
           {form.to ? ` to ${form.to}` : ""} and will reach out by {form.contactMethod} shortly with
           aircraft options and a firm quote.
         </p>
+        {estimatedTotal && (
+          <p className="text-xs text-silver/50 mt-4">
+            Estimated cost for {form.hours} {form.hours === 1 ? "hour" : "hours"}: ${estimatedTotal.toLocaleString()}
+          </p>
+        )}
       </div>
     );
   }
@@ -148,7 +184,15 @@ export default function CharterForm() {
               <div>
                 <h2 className="font-display text-2xl text-pearl mb-6">Your journey</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <TextField label="Departure" value={form.from} onChange={(v) => update("from", v)} />
+                  <TextField
+                    label="Departure"
+                    value={form.from}
+                    onChange={(v) => {
+                      touchedFrom.current = true;
+                      update("from", v);
+                    }}
+                    placeholder={status === "loading" ? "Detecting your location..." : undefined}
+                  />
                   <TextField label="Destination" value={form.to} onChange={(v) => update("to", v)} />
                   <TextField
                     label="Departure date"
@@ -255,6 +299,32 @@ export default function CharterForm() {
                     Our team will match an aircraft to your route, group size and dates.
                   </p>
                 )}
+
+                <div className="mt-6 pt-6 border-t border-white/10">
+                  <NumberField
+                    label="Estimated flight hours"
+                    value={form.hours}
+                    onChange={(v) => update("hours", Math.max(0.5, v))}
+                    min={0.5}
+                    step={0.5}
+                  />
+
+                  {hourlyRate && estimatedTotal ? (
+                    <div className="glass-1 glass-edge rounded-xl px-5 py-4 mt-4 flex items-center justify-between flex-wrap gap-2">
+                      <p className="text-xs text-silver-light/70">
+                        ${hourlyRate.toLocaleString()}/hr × {form.hours} {form.hours === 1 ? "hour" : "hours"}
+                      </p>
+                      <p className="text-lg text-gold">≈ ${estimatedTotal.toLocaleString()}</p>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-silver/50 mt-3">
+                      Choose a specific aircraft or category above to see an estimated cost.
+                    </p>
+                  )}
+                  <p className="text-[11px] text-silver/45 mt-2">
+                    Estimate only — landing fees, catering and ground services are quoted separately.
+                  </p>
+                </div>
               </div>
             )}
 
@@ -357,11 +427,13 @@ function TextField({
   value,
   onChange,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
+  placeholder?: string;
 }) {
   return (
     <label className="flex flex-col gap-1.5">
@@ -370,7 +442,8 @@ function TextField({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="glass-1 rounded-xl px-4 py-2.5 text-sm text-pearl outline-none focus:border-gold/40 w-full [color-scheme:dark]"
+        placeholder={placeholder}
+        className="glass-1 rounded-xl px-4 py-2.5 text-sm text-pearl outline-none focus:border-gold/40 w-full [color-scheme:dark] placeholder:text-silver/40"
       />
     </label>
   );
@@ -381,11 +454,13 @@ function NumberField({
   value,
   onChange,
   min = 0,
+  step = 1,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
   min?: number;
+  step?: number;
 }) {
   return (
     <label className="flex flex-col gap-1.5">
@@ -393,6 +468,7 @@ function NumberField({
       <input
         type="number"
         min={min}
+        step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="glass-1 rounded-xl px-4 py-2.5 text-sm text-pearl outline-none focus:border-gold/40 w-full"

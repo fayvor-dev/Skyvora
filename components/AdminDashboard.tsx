@@ -17,6 +17,8 @@ interface CharterRequestRow {
   aircraft_mode: string | null;
   aircraft_choice: string | null;
   category: string | null;
+  hours: number | null;
+  estimated_total: number | null;
   name: string | null;
   email: string | null;
   phone: string | null;
@@ -173,6 +175,7 @@ export default function AdminDashboard() {
                     <Cell header>Departure</Cell>
                     <Cell header>Pax</Cell>
                     <Cell header>Aircraft</Cell>
+                    <Cell header>Estimate</Cell>
                     <Cell header>Contact</Cell>
                   </Row>
                 </thead>
@@ -192,6 +195,11 @@ export default function AdminDashboard() {
                           {(r.adults ?? 0) + (r.children ?? 0)} ({r.trip_type || "—"})
                         </Cell>
                         <Cell>{r.aircraft_choice || r.category || r.aircraft_mode || "—"}</Cell>
+                        <Cell>
+                          {r.estimated_total
+                            ? `$${Number(r.estimated_total).toLocaleString()} (${r.hours ?? "—"}h)`
+                            : "—"}
+                        </Cell>
                         <Cell>
                           {r.email || "—"}
                           {r.phone ? ` · ${r.phone}` : ""}

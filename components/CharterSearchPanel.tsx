@@ -1,19 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, MapPin, Calendar, Users } from "lucide-react";
+import { useUserLocation } from "@/components/LocationProvider";
 
 export default function CharterSearchPanel() {
   const router = useRouter();
-  const [from, setFrom] = useState("Lagos");
+  const { city, status, fallback } = useUserLocation();
+  const [from, setFrom] = useState("");
+  const touchedFrom = useRef(false);
   const [to, setTo] = useState("");
   const [date, setDate] = useState("");
   const [passengers, setPassengers] = useState(1);
 
+  useEffect(() => {
+    if (touchedFrom.current) return;
+    if (status === "resolved" && city) {
+      setFrom(city);
+    } else if (status === "denied" || status === "unavailable") {
+      setFrom(fallback);
+    }
+  }, [status, city, fallback]);
+
+  function handleFromChange(value: string) {
+    touchedFrom.current = true;
+    setFrom(value);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const params = new URLSearchParams({ from, to, date, passengers: String(passengers) });
+    const params = new URLSearchParams({
+      from: from || fallback,
+      to,
+      date,
+      passengers: String(passengers),
+    });
     router.push(`/charter?${params.toString()}`);
   }
 
@@ -25,8 +47,8 @@ export default function CharterSearchPanel() {
       <Field label="From" icon={<MapPin size={14} strokeWidth={1.5} />}>
         <input
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
-          placeholder="Departure city"
+          onChange={(e) => handleFromChange(e.target.value)}
+          placeholder={status === "loading" ? "Detecting your location..." : "Departure city"}
           className="bg-transparent outline-none text-pearl placeholder:text-silver/40 text-sm w-full"
         />
       </Field>

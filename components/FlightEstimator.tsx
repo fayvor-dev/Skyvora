@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { aircraftCategories } from "@/lib/aircraft";
+import { useUserLocation } from "@/components/LocationProvider";
 
 // Deterministic mock estimator — not a live routing engine. Structured so a
 // real aviation/charter API can replace this function later without changing
@@ -14,11 +15,11 @@ function estimateFlight(from: string, to: string, passengers: number) {
   const category =
     hours > 8 ? "Ultra-Long-Range" : hours > 5 ? "Heavy Jet" : hours > 3 ? "Midsize Jet" : "Light Jet";
   const rateMap: Record<string, number> = {
-    "Light Jet": 3200,
-    "Midsize Jet": 4800,
-    "Heavy Jet": 6800,
-    "Ultra-Long-Range": 8800,
-    "VIP Airliner": 15500,
+    "Light Jet": 4200,
+    "Midsize Jet": 6700,
+    "Heavy Jet": 10500,
+    "Ultra-Long-Range": 12800,
+    "VIP Airliner": 25000,
   };
   const low = Math.round((hours * rateMap[category] * 0.92) / 100) * 100;
   const high = Math.round((hours * rateMap[category] * 1.12) / 100) * 100;
@@ -26,10 +27,21 @@ function estimateFlight(from: string, to: string, passengers: number) {
 }
 
 export default function FlightEstimator() {
-  const [from, setFrom] = useState("Lagos");
+  const { city, status, fallback } = useUserLocation();
+  const [from, setFrom] = useState("");
+  const touchedFrom = useRef(false);
   const [to, setTo] = useState("Dubai");
   const [passengers, setPassengers] = useState(4);
   const [submitted, setSubmitted] = useState(true);
+
+  useEffect(() => {
+    if (touchedFrom.current) return;
+    if (status === "resolved" && city) {
+      setFrom(city);
+    } else if (status === "denied" || status === "unavailable") {
+      setFrom(fallback);
+    }
+  }, [status, city, fallback]);
 
   const estimate = useMemo(() => estimateFlight(from, to, passengers), [from, to, passengers]);
   const wholeHours = Math.floor(estimate.hours);
@@ -45,10 +57,12 @@ export default function FlightEstimator() {
           <input
             value={from}
             onChange={(e) => {
+              touchedFrom.current = true;
               setFrom(e.target.value);
               setSubmitted(true);
             }}
-            className="glass-1 rounded-xl px-4 py-2.5 text-sm text-pearl outline-none focus:border-gold/40"
+            placeholder={status === "loading" ? "Detecting your location..." : undefined}
+            className="glass-1 rounded-xl px-4 py-2.5 text-sm text-pearl outline-none focus:border-gold/40 placeholder:text-silver/40"
           />
         </label>
         <label className="flex flex-col gap-1.5">

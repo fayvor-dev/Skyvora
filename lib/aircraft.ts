@@ -45,7 +45,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 5.1,
     cabinHeight: 4.9,
     baggageCapacity: 84,
-    hourlyRate: 3100,
+    hourlyRate: 4200,
     amenities: ["Wi-Fi", "Refreshment center", "Quiet cabin", "Forward baggage access"],
     description:
       "A fast, efficient light jet suited to regional legs, with a cabin that comfortably outperforms its class.",
@@ -67,7 +67,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.7,
     cabinHeight: 6.0,
     baggageCapacity: 130,
-    hourlyRate: 4400,
+    hourlyRate: 5800,
     amenities: ["Wi-Fi", "Fly-by-wire controls", "Flat floor cabin", "Full galley"],
     description:
       "One of the few midsize jets with fly-by-wire controls, paired with a flat-floor cabin built for stand-up comfort.",
@@ -89,7 +89,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 7.3,
     cabinHeight: 6.2,
     baggageCapacity: 169,
-    hourlyRate: 5800,
+    hourlyRate: 7600,
     amenities: ["Wi-Fi", "Forward and aft lavatories", "Full galley", "Multiple cabin zones"],
     description:
       "A dependable long-serving Gulfstream with a spacious cabin and the range to connect most regional business routes.",
@@ -111,7 +111,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 7.7,
     cabinHeight: 6.2,
     baggageCapacity: 140,
-    hourlyRate: 8100,
+    hourlyRate: 10800,
     amenities: ["Wi-Fi", "Three-engine reliability", "Access to short runways", "Quiet cabin"],
     description:
       "Trijet performance opens up shorter, more challenging runways without giving up ultra-long-range comfort.",
@@ -133,7 +133,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 7.7,
     cabinHeight: 6.2,
     baggageCapacity: 127,
-    hourlyRate: 7200,
+    hourlyRate: 9600,
     amenities: ["Wi-Fi", "Three-zone cabin", "Full galley", "Trijet reliability"],
     description:
       "A long-standing favorite for its combination of cabin comfort, range and access to demanding airports.",
@@ -155,7 +155,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 7.3,
     cabinHeight: 6.2,
     baggageCapacity: 226,
-    hourlyRate: 8600,
+    hourlyRate: 11200,
     amenities: ["Wi-Fi", "Private aft cabin", "Full galley", "Long-range comfort"],
     description:
       "A long-range favorite among heads of state and executives alike, prized for its range and cabin refinement.",
@@ -177,7 +177,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 8.5,
     cabinHeight: 6.2,
     baggageCapacity: 195,
-    hourlyRate: 9500,
+    hourlyRate: 12800,
     amenities: ["Wi-Fi", "Private bedroom", "Full galley", "Flat-bed seating", "Extended range tanks"],
     description:
       "The extended-range variant of the G650, connecting continents with cabin altitude and comfort tuned for rest.",
@@ -199,7 +199,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 19.5,
     cabinHeight: 8.5,
     baggageCapacity: 2500,
-    hourlyRate: 22000,
+    hourlyRate: 29000,
     amenities: ["Wi-Fi", "Private suite", "Dining room", "Office", "Crew rest quarters"],
     description:
       "A fully customized widebody airframe with intercontinental range, built for heads of state and large delegations.",
@@ -221,7 +221,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 11.7,
     cabinHeight: 7.2,
     baggageCapacity: 1790,
-    hourlyRate: 16500,
+    hourlyRate: 21500,
     amenities: ["Wi-Fi", "Private suite", "Full galley", "Conference area", "Crew rest quarters"],
     description:
       "A converted narrowbody airliner reconfigured for full-group travel, with the range for intercontinental legs.",
@@ -243,7 +243,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.2,
     cabinHeight: 4.6,
     baggageCapacity: 55,
-    hourlyRate: 4200,
+    hourlyRate: 5200,
     amenities: ["Bespoke cabin finish", "Noise-reducing Blue Edge blades", "Executive seating"],
     description:
       "Airbus's newest-generation helicopter, distinguished by its inclined tail fin and Blue Edge rotor blades, finished in a bespoke livery.",
@@ -265,7 +265,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.1,
     cabinHeight: 4.6,
     baggageCapacity: 64,
-    hourlyRate: 3800,
+    hourlyRate: 4700,
     amenities: ["Twin-engine reliability", "Spacious cabin", "Executive configuration available"],
     description:
       "One of the most widely trusted medium twins in executive aviation, valued for cabin space and reliability.",
@@ -287,7 +287,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.2,
     cabinHeight: 5.8,
     baggageCapacity: 90,
-    hourlyRate: 6500,
+    hourlyRate: 8200,
     amenities: ["Three-engine redundancy", "VVIP cabin finish", "Extended range tanks"],
     description:
       "A three-engine heavy helicopter used for head-of-state and VVIP transport, finished here to a full VVIP standard.",
@@ -309,7 +309,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.2,
     cabinHeight: 4.6,
     baggageCapacity: 55,
-    hourlyRate: 3900,
+    hourlyRate: 4900,
     amenities: ["Blue Edge rotor blades", "Quiet cabin", "Executive seating"],
     description:
       "Airbus's newest-generation medium twin, built around aerodynamic efficiency and one of the quietest cabins in its class.",
@@ -331,7 +331,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 5.6,
     cabinHeight: 4.5,
     baggageCapacity: 46,
-    hourlyRate: 3400,
+    hourlyRate: 4300,
     amenities: ["Twin-engine reliability", "Executive seating", "Low-vibration cabin"],
     description:
       "A refined twin-engine helicopter with a long service record in VIP and corporate transfer work.",
@@ -353,7 +353,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 6.0,
     cabinHeight: 4.7,
     baggageCapacity: 60,
-    hourlyRate: 3600,
+    hourlyRate: 4500,
     amenities: ["Composite airframe", "Fenestron tail rotor", "Executive configuration available"],
     description:
       "A modern medium-twin helicopter with a composite airframe and fenestron tail rotor for quieter operation.",
@@ -375,7 +375,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 5.6,
     cabinHeight: 4.3,
     baggageCapacity: 26,
-    hourlyRate: 2200,
+    hourlyRate: 2800,
     amenities: ["Single-engine efficiency", "Rooftop-capable", "Executive seating"],
     description:
       "A single-engine helicopter well suited to short executive transfers and rooftop-to-rooftop travel.",
@@ -397,7 +397,7 @@ export const aircraftFleet: Aircraft[] = [
     cabinWidth: 5.9,
     cabinHeight: 4.4,
     baggageCapacity: 30,
-    hourlyRate: 2400,
+    hourlyRate: 3000,
     amenities: ["Wide panoramic cabin", "Single-engine efficiency", "Fenestron tail rotor"],
     description:
       "A single-engine helicopter with an unusually wide, glazed cabin, popular for both scenic and executive transfer work.",

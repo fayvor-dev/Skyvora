@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import NoiseFilters from "@/components/NoiseFilters";
 import InstallPrompt from "@/components/InstallPrompt";
+import { LocationProvider } from "@/components/LocationProvider";
 
 export const metadata: Metadata = {
   title: "SKYVORA — Beyond The Ordinary",
@@ -59,10 +60,12 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-obsidian text-pearl min-h-screen flex flex-col">
         <NoiseFilters />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <InstallPrompt />
+        <LocationProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <InstallPrompt />
+        </LocationProvider>
         {gaId && <GoogleAnalytics gaId={gaId} />}
       </body>
     </html>
