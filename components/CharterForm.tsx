@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { aircraftFleet } from "@/lib/aircraft";
 import { optionalServices } from "@/lib/services";
 import { supabase } from "@/lib/supabase";
+import { DEPOSIT_RATE, hourlyRateFor } from "@/lib/pricing";
 import { useUserLocation } from "@/components/LocationProvider";
 
 const steps = ["Journey", "Passengers", "Aircraft", "Services", "Contact"];
@@ -65,19 +66,7 @@ export default function CharterForm() {
     }));
   }
 
-  function resolveHourlyRate(): number | null {
-    if (form.aircraftMode === "specific" && form.aircraftChoice) {
-      return aircraftFleet.find((a) => a.slug === form.aircraftChoice)?.hourlyRate ?? null;
-    }
-    if (form.aircraftMode === "category" && form.category) {
-      const inCategory = aircraftFleet.filter((a) => a.category === form.category);
-      if (inCategory.length === 0) return null;
-      return Math.round(inCategory.reduce((sum, a) => sum + a.hourlyRate, 0) / inCategory.length);
-    }
-    return null;
-  }
-
-  const hourlyRate = resolveHourlyRate();
+  const hourlyRate = hourlyRateFor(form.aircraftMode, form.aircraftChoice, form.category);
   const estimatedTotal = hourlyRate ? hourlyRate * form.hours : null;
 
   function next() {
@@ -89,6 +78,36 @@ export default function CharterForm() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [paying, setPaying] = useState(false);
+
+  async function payDeposit() {
+    setPaying(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: form.aircraftMode,
+          slug: form.aircraftChoice,
+          category: form.category,
+          hours: form.hours,
+          email: form.email,
+          name: form.name,
+          from: form.from,
+          to: form.to,
+          date: form.departureDate,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      window.location.href = data.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start the payment.");
+      setPaying(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -142,6 +161,22 @@ export default function CharterForm() {
           <p className="text-xs text-silver/50 mt-4">
             Estimated cost for {form.hours} {form.hours === 1 ? "hour" : "hours"}: ${estimatedTotal.toLocaleString()}
           </p>
+        )}
+        {estimatedTotal && (
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={payDeposit}
+              disabled={paying}
+              className="rounded-full bg-gold hover:bg-gold-light disabled:opacity-60 text-obsidian text-sm font-medium px-6 py-3"
+            >
+              {paying ? "Opening Paystack..." : `Pay $${Math.round(estimatedTotal * DEPOSIT_RATE).toLocaleString()} deposit (test)`}
+            </button>
+            <p className="text-[11px] text-silver/60 mt-3">
+              School project: charged in naira in Paystack test mode. No real money or flights.
+            </p>
+            {error && <p className="text-xs text-red-400 mt-2">{error}</p>}
+          </div>
         )}
       </div>
     );
@@ -280,7 +315,7 @@ export default function CharterForm() {
                     label="Aircraft category"
                     value={form.category}
                     onChange={(v) => update("category", v)}
-                    options={["Light Jet", "Midsize Jet", "Heavy Jet", "Ultra-Long-Range", "VIP Airliner"]}
+                    options={["Light Jet", "Midsize Jet", "Heavy Jet", "Ultra-Long-Range", "VIP Airliner", "Helicopter"]}
                   />
                 )}
 
